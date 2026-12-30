@@ -1,0 +1,20 @@
+{
+  "name": "tokenloop-plugins",
+  "interface": {
+    "displayName": "TokenLoop Plugins"
+  },
+  "plugins": [
+    {
+      "name": "tokenloop-pool",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

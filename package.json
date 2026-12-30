@@ -1,0 +1,11 @@
+{
+  "name": "tokenloop-pool-plugin",
+  "version": "1.0.0",
+  "description": "TokenLoop 共享额度池接入插件（Pi / Clowder / Kimi / Codex / Claude Code）",
+  "keywords": ["pi-package"],
+  "license": "MIT",
+  "pi": {
+    "extensions": ["./pi/index.ts"],
+    "skills": ["./skills/tokenloop-pool"]
+  }
+}

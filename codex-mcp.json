@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "tokenloop-pool": {
+      "command": "python",
+      "args": ["-X", "utf8", "./src/poolctl.py", "mcp"],
+      "cwd": "./",
+      "enabled": true
+    }
+  }
+}

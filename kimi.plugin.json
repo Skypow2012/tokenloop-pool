@@ -1,0 +1,20 @@
+{
+  "name": "tokenloop-pool",
+  "version": "1.0.0",
+  "description": "TokenLoop 共享额度池：状态查询、配对出借、CLI 一键接入与恢复。",
+  "author": "TokenLoop Community",
+  "license": "MIT",
+  "skills": "./skills/",
+  "commands": "./commands/",
+  "interface": {
+    "displayName": "TokenLoop 共享额度池",
+    "shortDescription": "借用或出借 TokenLoop 共享额度，一键接入常用 CLI"
+  },
+  "mcpServers": {
+    "tokenloop-pool": {
+      "command": "python",
+      "args": ["-X", "utf8", "./src/poolctl.py", "mcp"],
+      "cwd": "./"
+    }
+  }
+}

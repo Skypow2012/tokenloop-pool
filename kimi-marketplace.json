@@ -1,0 +1,11 @@
+{
+  "version": "2",
+  "plugins": [
+    {
+      "id": "tokenloop-pool",
+      "displayName": "TokenLoop 共享额度池",
+      "description": "自动发现池内在线可用模型：借用共享额度（DeepSeek / GPT 等）、CLI 一键接入与恢复、配对出借 Codex/Kimi 额度。",
+      "source": "./"
+    }
+  ]
+}

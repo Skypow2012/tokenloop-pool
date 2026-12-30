@@ -1,0 +1,6 @@
+{
+  "tokenloop-pool": {
+    "command": "python",
+    "args": ["-X", "utf8", "${CLAUDE_PLUGIN_ROOT}/src/poolctl.py", "mcp"]
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 2,
+  "kind": "extension",
+  "id": "tokenloop-pool",
+  "version": "1.0.0",
+  "name": "TokenLoop 共享额度池",
+  "description": "接入 TokenLoop 共享额度池：出借本机 Codex/Kimi 订阅额度，借用池内模型并管理各 CLI 接入。",
+  "author": "TokenLoop Community",
+  "homepage": "https://github.com/Skypow2012/tokenloop-pool",
+  "color": "#D97757",
+  "settings": [
+    {
+      "key": "pool_url",
+      "type": "text",
+      "label": "共享池地址",
+      "description": "TokenLoop 池根 URL（无需手动加 /v1，插件会自动处理协议端点路径）。",
+      "required": true,
+      "default": "https://tekii.cn/tokenloop"
+    },
+    {
+      "key": "clowder_api",
+      "type": "text",
+      "label": "猫咖本地 API 地址",
+      "description": "用于同步 TokenLoop API 服务商到猫咖本地接口；若猫咖修改了监听端口，需对应修改此地址。",
+      "default": "http://127.0.0.1:3030"
+    },
+    {
+      "key": "buyer_key",
+      "type": "secret",
+      "label": "借用调用 Key（tl-sk-...）",
+      "description": "借用共享池时填写；保存后会同步为猫咖 TokenLoop provider 并供本机网关使用；纯出借可不填。"
+    },
+    {
+      "key": "admin_token",
+      "type": "secret",
+      "label": "池管理员令牌（可选）",
+      "description": "仅管理员一键发礼包 MCP 工具 pool_gift 需要，普通用户无需填写。"
+    },
+    {
+      "key": "gateway_mode",
+      "type": "select",
+      "label": "借入路由模式",
+      "description": "选择直连共享池，或通过本机网关按官方/共享池优先级路由（后两项需本机网关）。",
+      "default": "pool-only",
+      "options": [
+        {
+          "value": "pool-only",
+          "label": "直连共享池"
+        },
+        {
+          "value": "official-first",
+          "label": "本机官方优先，额度耗尽自动借池（需本地网关）"
+        },
+        {
+          "value": "pool-first",
+          "label": "优先烧共享池临期额度（需本地网关）"
+        }
+      ]
+    },
+    {
+      "key": "enable_pi_provider",
+      "type": "boolean",
+      "label": "自动同步猫咖 TokenLoop 服务商（供 Pi 成员选用）",
+      "description": "只在猫咖多账号 API 服务商里新增/更新 TokenLoop，不会自动修改任何现有成员。",
+      "default": true
+    },
+    {
+      "key": "auto_attach_client",
+      "type": "select",
+      "label": "外部 CLI 自动接入",
+      "description": "保存设置时是否自动修改外部 CLI 配置；默认不修改，可稍后用 MCP 工具 pool_attach 按需接入。",
+      "default": "none",
+      "options": [
+        {
+          "value": "none",
+          "label": "不自动改外部 CLI 配置"
+        },
+        {
+          "value": "kimi",
+          "label": "自动接入外部 Kimi Code CLI"
+        },
+        {
+          "value": "codex",
+          "label": "自动写入 Codex --profile tokenloop 配置"
+        },
+        {
+          "value": "claude",
+          "label": "自动接入 Claude Code 环境配置"
+        }
+      ]
+    },
+    {
+      "key": "lend_kind",
+      "type": "select",
+      "label": "出借账号类型",
+      "description": "本机要出借的订阅账号类型。",
+      "default": "codex",
+      "options": [
+        {
+          "value": "codex",
+          "label": "Codex"
+        },
+        {
+          "value": "kimi",
+          "label": "Kimi Code"
+        }
+      ]
+    },
+    {
+      "key": "lend_pair_code",
+      "type": "secret",
+      "label": "出借配对码（可选，一次性）",
+      "description": "填管理后台生成的 tl-pair- 配对码并保存，即可把本机该账号加入出借并后台续推；同一配对码只自动兑换一次。"
+    },
+    {
+      "key": "lend_background",
+      "type": "boolean",
+      "label": "出借推送后台常驻",
+      "description": "开启后由后台进程持续续推本机短效 access_token，减少频繁重配对。",
+      "default": true
+    }
+  ],
+  "hook": {
+    "actions": [
+      "configure",
+      "test",
+      "enable",
+      "disable",
+      "uninstall"
+    ],
+    "timeoutSeconds": 120,
+    "commandByOs": {
+      "windows": [
+        "python",
+        "-X",
+        "utf8",
+        "src/hook_runner.py"
+      ],
+      "unix": [
+        "python3",
+        "-u",
+        "src/hook_runner.py"
+      ]
+    },
+    "command": [
+      "python",
+      "-X",
+      "utf8",
+      "src/hook_runner.py"
+    ]
+  },
+  "mcpServers": [
+    {
+      "name": "tokenloop-pool",
+      "transport": "stdio",
+      "command": "python",
+      "args": [
+        "-X",
+        "utf8",
+        "${PLUGIN_DIR}/src/poolctl.py",
+        "mcp"
+      ],
+      "routeMode": "direct",
+      "startupTimeout": 20,
+      "callTimeout": 90,
+      "note": "TokenLoop 共享池状态、出借配对、各 CLI 一键接入与礼包工具"
+    }
+  ],
+  "skills": [
+    "skills/tokenloop-pool"
+  ]
+}

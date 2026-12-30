@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.pyd
+.venv/
+venv/
+.data/
+*.log
+logs/
+.DS_Store
+Thumbs.db
+node_modules/
+.pi/
+.claude/
+.codex/
+.settings/
+*.tmp
