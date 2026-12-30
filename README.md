@@ -1,3 +1,11 @@
+<p align="center"><img src="./assets/logo-dark.png" alt="TokenLoop" width="360"></p>
+
+<p align="center">
+  <a href="https://github.com/Skypow2012/tokenloop-pool/stargazers"><img src="https://img.shields.io/github/stars/Skypow2012/tokenloop-pool?style=social" alt="GitHub stars"></a>
+  <a href="https://github.com/Skypow2012/tokenloop-pool/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT"></a>
+  <a href="https://tekii.cn/tokenloop/"><img src="https://img.shields.io/badge/pool-tekii.cn-38F2D4" alt="Community Pool"></a>
+</p>
+
 # TokenLoop 共享额度池插件（tokenloop-pool）
 
 一句话定位：一个仓库同时提供 **猫咖（Clowder）v2 扩展、Pi 原生包、Kimi Code / Claude Code / Codex 插件与 Skill**，让有闲置 Codex / Kimi Code 订阅的用户一键出借短效调用额度，也让额度不够用的用户一键借池、随时恢复原配置。
