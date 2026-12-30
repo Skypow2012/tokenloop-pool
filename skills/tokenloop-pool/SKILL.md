@@ -25,6 +25,21 @@ description: TokenLoop 共享额度池接入指南。当用户提到共享额度
 5. `pool_detach`：恢复被 `pool_attach` 改动的客户端配置。参数 `client`（或 `kimi|codex|claude|all`，以工具 schema 为准，默认 `all`）。
 6. `pool_gift`：仅池管理员发放礼包/充值积分，需要已配置 `admin_token`。普通用户不要主动调用，也不要把普通借用 Key 当管理员令牌使用。
 
+## 自助把号上架到池子赚积分（号主侧，2026-12-30 新增，已上线）
+
+用户想「把自己的号/Key 挂进池子赚积分」时，无需管理员手工审批，引导以下三种方式：
+
+1. **在 CLI 对话里用 API Key 一键上架（支持 GLM / Kimi / DeepSeek）**：
+   - 先确认本插件已配置用户的 `buyer_key`（身份与收益归属钱包，未配置请让用户提供他自己的 `tl-sk-...` Key 或去网页绑定 Key）。调用 `pool_supply_add`：`channel` 传 `glm_api`（GLM 号，别人用模型名 `glm` 调用）/ `kimi_api`（Kimi 号，用 `kimi` 调用）/ `deepseek_api`（DeepSeek 号，用 `deepseek` 系列调用）；传用户的 `api_key`（上游 Key 会加密存储在服务端，回复里绝不回显明文），可指定 `base_url`、`upstream_model` 与月度保护上限 `monthly_cap_yuan`（默认 50，0 为不限）。
+   - 收益规则：别人用统一模型名调用时自动派单给该号；用户供给订单按平台规则（默认 10% 服务费）把约 90% 消费积分自动划入**号主钱包余额**，实时可在网页「我的积分账户」或 `pool_supply_overview` 查看。
+   - 查收益与列表：调 `pool_supply_overview`（返回可用积分、累计赚回积分、每个号赚了多少/接了多少单/状态）。
+   - 停用/恢复/测试/删除：调 `pool_supply_manage`（`action` = `disable` / `enable` / `test` / `delete` + `key_id`）。
+2. **上架订阅号 OAuth 额度（Kimi / Codex 登录态，本机自动续推）**：
+   - 在当前电脑：直接调 `pool_lend_join` **不传 `pairing_code`**（只传 `kind: "kimi"` 或 `"codex"`）——会用买家 Key 自动签发归属该钱包的配对码并后台推送。
+   - 想在另一台已登录订阅的电脑上跑：调 `pool_self_pair` 拿配对码和后台推送命令，到那台机器执行；或让用户打开网页「我的号池」面板点「生成配对码」复制一键命令。
+3. **网页可视化上架**：用户打开 `https://tekii.cn/tokenloop/` 绑定自己的 Key 后，在聊天页下方「上架我的号赚积分 · 我的号池收益」面板直接填 Key 或生成订阅号配对码，可实时看每个号赚了多少积分。
+4. **风控与安全红线**：必须如实告知：池服务器能看到明文 prompt；OAuth 互借受上游条款与风控约束（号主保护线用于保护号主自用额度）；积分是平台内部记账单位不可提现；绝不替用户自动对外发推广帖。
+
 ## 典型对话操作流
 
 - **出借**：

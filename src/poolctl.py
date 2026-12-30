@@ -1685,6 +1685,72 @@ def gift_pack(
 
 
 # ---------------------------------------------------------------------------
+# 用户自助上架号池（通过买家 Key 鉴权，收益进对应钱包）
+# ---------------------------------------------------------------------------
+
+
+def _require_buyer_key(buyer_key: str | None) -> str:
+    key = get_buyer_key(buyer_key)
+    if not key:
+        raise PoolError("上架号池需要借用/身份 Key（buyer_key，tl-sk-...）：用于标识收益归属的钱包，可在插件设置或参数中配置")
+    return key
+
+
+def _supply_http(method: str, path: str, body: Any = None, buyer_key: str | None = None, pool_url: str | None = None, timeout: float = 20.0) -> Any:
+    key = _require_buyer_key(buyer_key)
+    root = pool_api_root(get_pool_url(pool_url))
+    return http_json(
+        method, f"{root}{path}", body=body,
+        headers={"Authorization": f"Bearer {key}"},
+        timeout=timeout, extra_secrets=[key],
+    )
+
+
+def get_supply_overview(buyer_key: str | None = None, pool_url: str | None = None) -> dict[str, Any]:
+    res = _supply_http("GET", "/api/user/supply-overview", buyer_key=buyer_key, pool_url=pool_url)
+    return scrub_obj(res) if isinstance(res, dict) else {"raw": res}
+
+
+def add_api_key_supply(
+    channel: str,
+    api_key: str,
+    base_url: str | None = None,
+    upstream_model: str | None = None,
+    label: str | None = None,
+    monthly_cap_yuan: float | int = 50.0,
+    buyer_key: str | None = None,
+    pool_url: str | None = None,
+) -> dict[str, Any]:
+    body: dict[str, Any] = {"channel": channel, "api_key": api_key, "monthly_cap_yuan": monthly_cap_yuan}
+    if base_url:
+        body["base_url"] = base_url
+    if upstream_model:
+        body["upstream_model"] = upstream_model
+    if label:
+        body["label"] = label
+    res = _supply_http("POST", "/api/user/supply-keys", body=body, buyer_key=buyer_key, pool_url=pool_url, timeout=25.0)
+    return scrub_obj(res) if isinstance(res, dict) else {"raw": res}
+
+
+def manage_supply_key(key_id: str, action: str = "disable", buyer_key: str | None = None, pool_url: str | None = None) -> dict[str, Any]:
+    action = (action or "disable").strip().lower()
+    if action == "delete":
+        return _supply_http("DELETE", f"/api/user/supply-keys/{urllib.parse.quote(key_id, safe='')}", buyer_key=buyer_key, pool_url=pool_url)
+    if action in ("disable", "enable"):
+        return _supply_http("PATCH", f"/api/user/supply-keys/{urllib.parse.quote(key_id, safe='')}", body={"enabled": action == "enable"}, buyer_key=buyer_key, pool_url=pool_url)
+    if action == "test":
+        return _supply_http("POST", f"/api/user/supply-keys/{urllib.parse.quote(key_id, safe='')}/test", body={}, buyer_key=buyer_key, pool_url=pool_url, timeout=45.0)
+    raise PoolError("action 仅支持 disable、enable、delete、test")
+
+
+def create_self_pair_code(kind: str = "kimi", lend_max_percent: float | None = None, buyer_key: str | None = None, pool_url: str | None = None) -> dict[str, Any]:
+    body: dict[str, Any] = {"kind": kind}
+    if lend_max_percent is not None:
+        body["lend_max_percent"] = lend_max_percent
+    return _supply_http("POST", "/api/user/pairing-codes", body=body, buyer_key=buyer_key, pool_url=pool_url)
+
+
+# ---------------------------------------------------------------------------
 # MCP stdio server（换行分隔 JSON-RPC，stdout 只输出协议帧）
 # ---------------------------------------------------------------------------
 
@@ -1700,15 +1766,15 @@ MCP_TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "pool_lend_join",
-        "description": "用一次性配对码把本机 Codex 或 Kimi 凭证接入 TokenLoop 池出借额度；默认后台常驻推送，可选单次推送。不会返回 push_token。",
+        "description": "把本机 Codex 或 Kimi 订阅号接入 TokenLoop 池出借赚积分；默认后台常驻推送。可传一次性配对码；留空 pairing_code 时会用已配置的买家 Key（buyer_key）自动签发归属该钱包的配对码，收益自动记入该钱包。",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "pairing_code": {"type": "string", "description": "出借配对码（tl-pair-...）"},
+                "pairing_code": {"type": "string", "description": "一次性配对码（tl-pair-...）；可选，留空自动用买家 Key 自助签发"},
                 "kind": {"type": "string", "enum": ["codex", "kimi"], "default": "codex", "description": "出借的客户端类型"},
                 "background": {"type": "boolean", "default": True, "description": "是否后台常驻推送（false 则单次推送后退出）"},
             },
-            "required": ["pairing_code"],
+            "required": [],
         },
     },
     {
@@ -1760,6 +1826,60 @@ MCP_TOOLS: list[dict[str, Any]] = [
             "required": ["name"],
         },
     },
+    {
+        "name": "pool_supply_overview",
+        "description": "查看我的号池收益总览：当前钱包可用积分、累计靠出借赚回的积分、我已上架的号列表及每个号赚了多少积分、状态与接单次数。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "buyer_key": {"type": "string", "description": "买家/身份 Key（可选，默认读取插件设置 buyer_key）"},
+            },
+            "required": [],
+        },
+    },
+    {
+        "name": "pool_supply_add",
+        "description": "把用户自己的 API Key / OpenAI 兼容接口上架到共享池赚积分：支持 GLM（glm_api，公开模型 glm）、Kimi（kimi_api，公开模型 kimi）、DeepSeek（deepseek_api，公开模型 deepseek）。上架后别人调用统一模型名自动派单，约 90% 消费积分自动记入该 Key 所属钱包。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "channel": {"type": "string", "enum": ["glm_api", "kimi_api", "deepseek_api"], "description": "glm_api=GLM 号；kimi_api=Kimi 号；deepseek_api=DeepSeek 号"},
+                "api_key": {"type": "string", "description": "供给方自己的上游 API Key（密文加密存储在池端，不在返回中明文回显）"},
+                "base_url": {"type": "string", "description": "上游接口 Base URL（可选，默认：GLM open.bigmodel.cn/api/paas/v4、Kimi api.moonshot.cn/v1、DeepSeek api.deepseek.com/v1）"},
+                "upstream_model": {"type": "string", "description": "上游真实模型名（可选，默认 glm-4.6 / kimi-k3.1-pro / deepseek-chat）"},
+                "label": {"type": "string", "description": "备注名称（可选）"},
+                "monthly_cap_yuan": {"type": "number", "default": 50, "description": "月度成本保护上限（默认 50，0 表示不限）"},
+                "buyer_key": {"type": "string", "description": "收益归属的钱包 Key（可选，默认读取已配置的 buyer_key）"},
+            },
+            "required": ["channel", "api_key"],
+        },
+    },
+    {
+        "name": "pool_supply_manage",
+        "description": "管理我已上架的号池供给：停用（disable，默认）、恢复启用（enable）、连通测试（test）、永久删除（delete）。只能操作归属自己钱包的号。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "key_id": {"type": "string", "description": "供给 Key ID（从 pool_supply_overview 获取）"},
+                "action": {"type": "string", "enum": ["disable", "enable", "test", "delete"], "default": "disable"},
+                "buyer_key": {"type": "string"},
+            },
+            "required": ["key_id"],
+        },
+    },
+    {
+        "name": "pool_self_pair",
+        "description": "自助生成归属自己钱包的订阅号出借配对码（Kimi 或 Codex OAuth），并返回可在已登录该订阅电脑运行的后台推送命令。也可直接用 pool_lend_join 不传配对码在当前电脑一键完成。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "kind": {"type": "string", "enum": ["kimi", "codex"], "default": "kimi"},
+                "lend_max_percent": {"type": "number", "description": "号主保护线百分比（可选，默认 70，达到该用量比例后自动不外借）"},
+                "buyer_key": {"type": "string"},
+            },
+            "required": [],
+        },
+    },
 ]
 
 
@@ -1809,13 +1929,18 @@ def _mcp_call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
             return text_result(_format_status_text(get_status()))
         if name == "pool_lend_join":
             code = args.get("pairing_code")
+            self_issued = False
             if not code:
-                return text_result("操作失败: 缺少必填参数 pairing_code", True)
+                pc = create_self_pair_code(kind=args.get("kind") or "kimi", buyer_key=args.get("buyer_key"))
+                code = pc.get("code")
+                self_issued = True
             res = lend(
                 pairing_code=str(code),
                 kind=args.get("kind") or "codex",
                 background=args.get("background", True),
             )
+            if self_issued and isinstance(res, dict):
+                res["self_issued_pairing"] = "已用你的买家 Key 自动签发归属你钱包的配对码，号主奖励积分归你钱包"
             return text_result(json.dumps(scrub_obj(res), ensure_ascii=False))
         if name == "pool_lend_stop":
             return text_result(stop_lend()["message"])
@@ -1844,6 +1969,47 @@ def _mcp_call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
                 )
                 return text_result(txt)
             return text_result(f"{res['message']}\n{res.get('hint', '')}\n接入模式: {mode}，base_url: {res.get('base_url')}，模型: {res.get('model')}，可选模型: {res.get('available_models')}")
+        if name == "pool_supply_overview":
+            ov = get_supply_overview(buyer_key=args.get("buyer_key"))
+            lines = [
+                f"钱包：{ov.get('user_name')}（{ov.get('user_id')}）",
+                f"当前可用积分：{ov.get('wallet_available_credits')}",
+                f"号池累计帮我赚回积分：{ov.get('total_earned_credits')}（累计接单 {ov.get('total_served_calls')} 次，当前在接单号数 {ov.get('active_supply_count')}）",
+            ]
+            ks = ov.get("keys") or []
+            if ks:
+                for k in ks[:20]:
+                    lines.append(f"- {k.get('id')} [{k.get('channel')}] {k.get('upstream_model')} | {k.get('state_label')} | 已赚 {k.get('earned_credits')} 积分 / 接单 {k.get('served_calls')} 次")
+            else:
+                lines.append("尚未上架任何号。调用 pool_supply_add 上架 API Key，或用 pool_lend_join 免配对码上架订阅号即可开始赚积分。")
+            return text_result("\n".join(lines))
+        if name == "pool_supply_add":
+            res = add_api_key_supply(
+                channel=str(args.get("channel") or "").strip(),
+                api_key=str(args.get("api_key") or "").strip(),
+                base_url=args.get("base_url"),
+                upstream_model=args.get("upstream_model"),
+                label=args.get("label"),
+                monthly_cap_yuan=args.get("monthly_cap_yuan", 50),
+                buyer_key=args.get("buyer_key"),
+            )
+            return text_result(json.dumps(scrub_obj(res), ensure_ascii=False))
+        if name == "pool_supply_manage":
+            res = manage_supply_key(
+                key_id=str(args.get("key_id") or "").strip(),
+                action=str(args.get("action") or "disable"),
+                buyer_key=args.get("buyer_key"),
+            )
+            return text_result(json.dumps(scrub_obj(res), ensure_ascii=False))
+        if name == "pool_self_pair":
+            res = create_self_pair_code(
+                kind=str(args.get("kind") or "kimi"),
+                lend_max_percent=args.get("lend_max_percent"),
+                buyer_key=args.get("buyer_key"),
+            )
+            safe = {k: v for k, v in res.items() if k != "command_ps"}
+            safe["command_ps"] = res.get("command_ps")
+            return text_result(json.dumps(safe, ensure_ascii=False))
         if name == "pool_detach":
             res = detach(
                 client=args.get("client") or "all",

@@ -98,6 +98,14 @@ $env:TL_CLIENT="detach"; $env:TL_TARGET="all"; irm https://tekii.cn/tokenloop/pl
 
 ---
 
+### 自助上架号赚积分（无需管理员审批，网页或 Skill 均可）
+
+- **网页**：打开 `https://tekii.cn/tokenloop/` 绑定你的钱包 Key 后，展开聊天页下方「上架我的号赚积分」面板：
+  - 支持填入 **GLM API Key（`glm_api` → 池内 `glm`）**、**Kimi API Key（`kimi_api` → `kimi`）**、**DeepSeek API Key（`deepseek_api` → `deepseek` 系列）**，或自定义 OpenAI 兼容 Base URL。
+  - 也支持生成**绑定你钱包的订阅号配对码**（Kimi / Codex OAuth 推送，refresh_token 不出本机）。
+- **Skill / MCP 工具**（新版插件含 10 个工具）：`pool_supply_add`（上架 API Key）、`pool_supply_overview`（查看我的收益与每个号赚了多少）、`pool_supply_manage`（停用/启用/测试/删除）、`pool_self_pair`（生成订阅号配对码）；`pool_lend_join` 不传 `pairing_code` 时自动用你的买家 Key 签发归属你钱包的配对码。
+- **统一调用与分成**：调用方无感模型来源（统一模型名调用），优先路由到可用用户供给、异常/限流自动回退平台线路；用户供给调用默认扣 10% 服务费后把 **90% 积分实时划入号主钱包**（积分内部记账不可提现）。
+
 ## 1. 猫咖（Clowder）
 
 ### 安装

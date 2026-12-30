@@ -792,7 +792,7 @@ class McpStdioE2ETests(PoolctlTestBase):
         tools = by_id[2]["result"]["tools"]
         self.assertEqual(
             {t["name"] for t in tools},
-            {"pool_status", "pool_lend_join", "pool_lend_stop", "pool_attach", "pool_detach", "pool_gift"},
+            {"pool_status", "pool_lend_join", "pool_lend_stop", "pool_attach", "pool_detach", "pool_gift", "pool_supply_overview", "pool_supply_add", "pool_supply_manage", "pool_self_pair"},
         )
         for t in tools:
             self.assertTrue(t.get("description"))
