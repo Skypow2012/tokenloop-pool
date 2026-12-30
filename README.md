@@ -261,6 +261,11 @@ claude
 
 ---
 
+
+### 自部署参考：Responses → Chat Completions 桥接模块
+
+本仓 `bridge/responses_bridge.py` 就是线上用于让 Codex CLI 0.180+（仅支持 `wire_api="responses"`）调用平台模型的桥接模块源码（MIT，含独立回退模式，可单独拷进你的网关项目）。它把 Responses 的 `input`/`tools`/`function_call` 转成 Chat `messages`/`tools`，再把非流式 JSON 或流式 SSE 转回 `response.created` / `response.output_text.delta` / `response.completed` 事件序列。
+
 ## 隐私、安全与合规章节
 
 - **池服务器能看到明文 prompt 与代码**：HTTPS 在池端终止，你的代码、工具定义、文件内容与对话上下文对池服务器运营者是可见的。请勿在不可信公共池里处理商业机密、未公开漏洞、生产凭证或个人敏感数据；建议使用熟人/团队小池或完全自部署池子。`https://tekii.cn/tokenloop` 仅是社区体验池，不是官方托管承诺。
