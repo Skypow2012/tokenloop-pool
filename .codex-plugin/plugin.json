@@ -22,8 +22,8 @@
     "websiteURL": "https://tekii.cn/tokenloop/",
     "privacyPolicyURL": "https://tekii.cn/tokenloop/privacy",
     "termsOfServiceURL": "https://tekii.cn/tokenloop/terms",
-    "composerIcon": "assets/icon.png",
-    "logo": "assets/logo-dark.png"
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/logo-dark.png"
   },
   "homepage": "https://tekii.cn/tokenloop/",
   "repository": "https://github.com/Skypow2012/tokenloop-pool",
