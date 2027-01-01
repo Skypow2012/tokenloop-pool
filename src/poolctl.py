@@ -1111,10 +1111,11 @@ def _write_codex_wrappers(bin_dir: Path, config_dir: Path, buyer_key: str) -> tu
     posix_path = bin_dir / "tokenloop-codex"
     esc_dir = cfg_win.replace('"', '\\"')
     esc_key = buyer_key.replace('"', '\\"')
+    api_key_env = "TOKENLOOP_POOL_API_KEY"
     posix_content = (
         "#!/bin/sh\n"
         f'export CODEX_HOME="{esc_dir}"\n'
-        f'export TOKENLOOP_POOL_API_KEY="{esc_key}"\n'
+        f'export {api_key_env}="{esc_key}"\n'
         'exec codex --profile tokenloop "$@"\n'
     )
     atomic_write_text(posix_path, posix_content)

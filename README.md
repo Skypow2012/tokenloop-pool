@@ -82,13 +82,13 @@ vendor/                             # 出借连接器脚本（由发行方随仓
 
 **Windows PowerShell：**
 ```powershell
-$env:TL_CLIENT="codex"; $env:TL_KEY="tl-sk-你的Key"; irm https://tekii.cn/tokenloop/plugin/install.ps1 | iex
+$env:TL_CLIENT="codex"; $env:TL_KEY="在这里填入你的 tl-sk Key"; irm https://tekii.cn/tokenloop/plugin/install.ps1 | iex
 ```
 （`TL_CLIENT` 可改 `kimi` / `claude`；可选 `$env:TL_MODEL="gpt-6.3-astra"` 指定模型；Kimi 如需同时设为默认加 `$env:TL_SET_DEFAULT="1"`。）
 
 **macOS / Linux bash：**
 ```bash
-TL_CLIENT=kimi TL_KEY="tl-sk-你的Key" bash -c "$(curl -fsSL https://tekii.cn/tokenloop/plugin/install.sh)"
+TL_CLIENT=kimi TL_KEY="在这里填入你的 tl-sk Key" bash -c "$(curl -fsSL https://tekii.cn/tokenloop/plugin/install.sh)"
 ```
 
 **恢复原配置（detach）：**
@@ -256,7 +256,7 @@ Claude Code 会自动发现插件根目录的 `commands/`、`skills/` 与 `.mcp.
 **PowerShell：**
 ```powershell
 $env:ANTHROPIC_BASE_URL = "https://tekii.cn/tokenloop"
-$env:ANTHROPIC_AUTH_TOKEN = "tl-sk-你的Key"
+$env:ANTHROPIC_AUTH_TOKEN = "在这里填入你的 tl-sk Key"
 $env:ANTHROPIC_MODEL = "kimi"
 $env:ANTHROPIC_SMALL_FAST_MODEL = "kimi"
 claude
@@ -265,7 +265,7 @@ claude
 **bash：**
 ```bash
 export ANTHROPIC_BASE_URL="https://tekii.cn/tokenloop"
-export ANTHROPIC_AUTH_TOKEN="tl-sk-你的Key"
+export ANTHROPIC_AUTH_TOKEN="在这里填入你的 tl-sk Key"
 export ANTHROPIC_MODEL="kimi"
 export ANTHROPIC_SMALL_FAST_MODEL="kimi"
 claude
