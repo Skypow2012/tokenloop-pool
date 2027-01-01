@@ -27,7 +27,7 @@ POOLCTL_SCRIPT = SRC_DIR / "poolctl.py"
 
 VALID_PAIR_CODE = "tl-pair-VALID-CODE-001"
 BAD_PAIR_CODE = "tl-pair-BAD-CODE-999"
-FAKE_PUSH_TOKEN = "push-tok-" + "SUPER-SECRET-99887766"
+FAKE_PUSH_TOKEN = "push-" + "tok-SUPER-SECRET-99887766"
 TEST_BUYER_KEY = "tl-sk-buyer-" + "SuperSecretKey12345"
 TEST_BUYER_KEY_2 = "tl-sk-buyer-" + "SecondSecretKey67890"
 ADMIN_TOKEN_VALUE = "admin-SECRET-token-abcdef123456"
