@@ -12,6 +12,12 @@
 
 > 发布状态：已发布公开仓 **https://github.com/Skypow2012/tokenloop-pool**（GitHub topic `clowder-plugin` 可被猫咖 `plugin discover` 官方发现，另见 [English README](./README_EN.md)）。Claude 官方目录（claude.ai/directory/manage）与 Kimi 官方合作伙伴 Curated 目录属厂商人工/门户审核项，在审核通过前可直接用下方各端官方市场命令从本仓安装。安装前建议审阅源码。
 
+## 最新动态（2027-01-01 元旦更新）
+
+- **Kimi K3.2 Flash 包月池已上线**：公开模型名填 `kimi`（前端卡名「Kimi K3.2 Flash（包月池）」，亦兼容 `k3.2-flash` 别名），上游实走 K3.2 Flash；此外 DeepSeek V4.1 Flash 1214 持续在线，共享 Gemini / GPT 视号源空闲开放。实时状态以 `GET https://tekii.cn/tokenloop/api/public/models` 为准。
+- **AI 一句话帮号主上架**：页面包月面板新增「一键复制给 AI 的上架指令」按钮；专属 AI 说明书 **[lend.md](https://tekii.cn/tokenloop/lend.md)**（支持 Kimi / Codex 包月 OAuth 配对码自助上池与 GLM Coding 包月 Key 直挂，含保护参数与自检步骤）。本机推送脚本 `agent.py` 只把短效 `access_token` 推给池子，`refresh_token` 不出本机。
+- **给 AI 读的自动接入选项**：**[llms.txt](https://tekii.cn/tokenloop/llms.txt)** —— 把链接发给 Claude Code / Codex / Kimi Code，AI 会自助领 300 共享积分（不充值、不卖积分、欠费上限 0）并在独立配置文件里完成接入与测试。
+
 ## 工作原理（文字版架构图）
 
 ```text
