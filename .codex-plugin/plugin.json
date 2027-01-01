@@ -1,15 +1,38 @@
 {
   "name": "tokenloop-pool",
   "version": "1.0.0",
-  "description": "TokenLoop 共享额度池：状态查询、配对出借、CLI 一键接入与恢复。",
+  "description": "TokenLoop community quota-sharing pool: borrow or lend spare Codex/Kimi Code subscription quota and connect CLI tools in one step.",
   "author": {
-    "name": "TokenLoop Community"
+    "name": "TokenLoop Community",
+    "url": "https://github.com/Skypow2012"
   },
   "license": "MIT",
   "skills": "./skills/",
   "mcpServers": "./codex-mcp.json",
   "interface": {
     "displayName": "TokenLoop Pool",
-    "shortDescription": "借用或出借 TokenLoop 共享额度，一键接入常用 CLI"
-  }
+    "shortDescription": "Share spare AI quota: borrow or lend idle Codex / Kimi Code quota in one step.",
+    "longDescription": "TokenLoop Pool helps users with tight Codex or Kimi Code subscription windows borrow idle quota shared by others, and helps subscription owners lend unused windows safely. refresh_token stays on the lender's machine (only short-lived access tokens are pushed locally by the connector). Pool credits are for internal quota exchange only — no cash top-ups and no withdrawals. This package includes skills and a local stdio MCP server exposing pool status, pairing to lend, stopping lending, CLI attach/detach with config backup, and lending diagnostics.",
+    "developerName": "TokenLoop Community",
+    "category": "Developer Tools",
+    "capabilities": [
+      "skills",
+      "mcp"
+    ],
+    "websiteURL": "https://tekii.cn/tokenloop/",
+    "privacyPolicyURL": "https://tekii.cn/tokenloop/privacy",
+    "termsOfServiceURL": "https://tekii.cn/tokenloop/terms",
+    "composerIcon": "assets/icon.png",
+    "logo": "assets/logo-dark.png"
+  },
+  "homepage": "https://tekii.cn/tokenloop/",
+  "repository": "https://github.com/Skypow2012/tokenloop-pool",
+  "keywords": [
+    "token-sharing",
+    "quota",
+    "codex",
+    "kimi-code",
+    "subscription",
+    "mcp"
+  ]
 }
