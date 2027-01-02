@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "cn.tekii/tokenloop-pool",
+  "title": "TokenLoop Pool",
+  "description": "TokenLoop 共享额度池 MCP：查询模型实时状态、接入共享池借用或出借闲置包月额度。",
+  "repository": {
+    "url": "https://github.com/Skypow2012/tokenloop-pool",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "tokenloop-pool",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
