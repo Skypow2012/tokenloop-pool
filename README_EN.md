@@ -4,6 +4,13 @@ Share idle AI quota, borrow pool credits — one plugin for **Clowder (猫咖)**
 
 > 中文版说明：[README.md](./README.md)
 
+## Community pool updates (2027-01-02)
+
+- **Free starter credits**: self-claim **300 shared credits** on the homepage (no card, no cash top-up, overdraft fixed at 0) or log in with **Tokenhub OAuth** (verified forum accounts; re-login recovers the same wallet without duplicate bonus) / username-password account for cross-device recovery.
+- **New Year referral bonus**: invitees get **300** credits; once an invitee's real successful spend reaches **20** credits, the inviter earns **600** credits (base 300) until `2027-01-08 00:00` Beijing time. Limits are per **rolling 24h** window (max 10 bonus grants per public IP across all signup methods, max 200 pool-wide; max 20 inviter rewards per 24h, first 3 instant for same-IP invites and the rest queued without expiry).
+- **Credits & account lifecycle**: credits never expire and running out **never closes or resets your wallet** ("no account closure"). "Unbind Key" only removes the locally stored key (it does NOT revoke the key server-side); "Logout" only ends the browser session — neither loses credits. To revoke a leaked key, contact the site owner.
+- Live model availability and per-million-token credit prices always follow `https://tekii.cn/tokenloop/api/public/models` and the homepage cards (unavailable models are marked unavailable and disabled).
+
 ## What it does
 
 - **Borrow smoothly (main focus)**: attach your CLI to a TokenLoop gateway (default community pool `https://tekii.cn/tokenloop`, or your own self-hosted instance) with your `tl-sk-...` API key. The plugin queries `/api/public/models` and picks **currently available** models automatically (never hardcodes offline models).
